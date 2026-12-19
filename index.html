@@ -212,6 +212,20 @@
         }
 
         /* Clean Solid Panels */
+        .rank-card {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--panel-border);
+            background: rgba(0,0,0,0.35);
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        .rank-card:has(input:checked) { border-color: var(--accent-main); }
+        .rank-card span { margin-left: auto; color: var(--text-muted); }
+
         .panel {
             background-color: var(--panel-bg);
             border: 1px solid var(--panel-border);
@@ -455,32 +469,30 @@
         </div>
 
         <div class="content-grid">
-            <!-- VIP Rank (Full Width) -->
+            <!-- Ranks (Full Width) -->
             <div class="panel full-width" id="vip">
-                <h2>VIP Rank — ₱250</h2>
-                <p>Support The Crib and unlock <span>VIP</span>. One-time payment, applied to your account automatically (on your next login if you're offline).</p>
-                <div style="display:grid; grid-template-columns:1fr; gap:24px;">
-                    <ul id="vip-perks">
-                        <li>A colored <span>☀ prefix</span> in chat and the player list</li>
-                        <li><span class="code-block" style="font-size:0.85em;">/hat</span> — wear any item on your head</li>
-                        <li><span class="code-block" style="font-size:0.85em;">/skin</span> — change your in-game skin anytime</li>
-                        <li><span class="code-block" style="font-size:0.85em;">/showitem</span> — show off your held item in chat</li>
-                    </ul>
-                    <form id="vip-form" onsubmit="return startCheckout(event)" style="display:flex; flex-direction:column; gap:14px; max-width:520px;">
-                        <label for="mc-username" style="color:var(--text-main); font-weight:600;">Your exact Minecraft username</label>
-                        <input id="mc-username" name="username" type="text" autocomplete="off" spellcheck="false"
-                               pattern="[A-Za-z0-9_]{1,16}" maxlength="16" required
-                               placeholder="e.g. Stimmie"
-                               style="padding:14px 16px; border-radius:12px; border:1px solid var(--panel-border); background:rgba(0,0,0,0.35); color:var(--text-main); font-size:1.05rem; font-family:'Inter',sans-serif;">
-                        <p style="font-size:0.9rem; margin:0; color:var(--text-muted);">
-                            Bedrock players: enter your name <strong>exactly as it shows in-game</strong> (including any Geyser prefix). Type it carefully — the rank is applied to this exact name.
-                        </p>
-                        <button type="submit" class="copy-btn" id="vip-btn" style="align-self:flex-start;">
-                            Get VIP — ₱250
-                        </button>
-                        <div id="vip-msg" style="font-size:0.95rem; color:var(--text-muted); min-height:1.2em;"></div>
-                    </form>
-                </div>
+                <h2>Ranks</h2>
+                <p>Ranks are cosmetic and permanent. One-time payment, applied to your account automatically (on your next login if you're offline). Each rank includes the ones below it.</p>
+                <form id="vip-form" onsubmit="return startCheckout(event)" style="display:flex; flex-direction:column; gap:14px; max-width:720px;">
+                    <div id="rank-picker" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px;">
+                        <label class="rank-card"><input type="radio" name="rank" value="tropa" checked> <strong>Tropa</strong> <span>₱250</span></label>
+                        <label class="rank-card"><input type="radio" name="rank" value="barkada"> <strong>Barkada</strong> <span>₱500</span></label>
+                        <label class="rank-card"><input type="radio" name="rank" value="lodi"> <strong>Lodi</strong> <span>₱1,000</span></label>
+                    </div>
+                    <ul id="vip-perks"></ul>
+                    <label for="mc-username" style="color:var(--text-main); font-weight:600;">Your exact Minecraft username</label>
+                    <input id="mc-username" name="username" type="text" autocomplete="off" spellcheck="false"
+                           pattern="[A-Za-z0-9_]{1,16}" maxlength="16" required
+                           placeholder="e.g. Stimmie"
+                           style="padding:14px 16px; border-radius:12px; border:1px solid var(--panel-border); background:rgba(0,0,0,0.35); color:var(--text-main); font-size:1.05rem; font-family:'Inter',sans-serif;">
+                    <p style="font-size:0.9rem; margin:0; color:var(--text-muted);">
+                        Bedrock players: enter your name <strong>exactly as it shows in-game</strong> (including any Geyser prefix). Type it carefully — the rank is applied to this exact name.
+                    </p>
+                    <button type="submit" class="copy-btn" id="vip-btn" style="align-self:flex-start;">
+                        Get Tropa — ₱250
+                    </button>
+                    <div id="vip-msg" style="font-size:0.95rem; color:var(--text-muted); min-height:1.2em;"></div>
+                </form>
             </div>
 
             <!-- How to Join -->
@@ -685,17 +697,49 @@
         // ----------------------------------------------------
         // VIP Checkout (PayMongo)
         // ----------------------------------------------------
-        // Add ?test=20 (or any value between 20 and 250) to the URL to run a
-        // cheap end-to-end test payment instead of the full ₱250.
+        // Add ?test=20 (or any value between 1 and 250) to the URL to run a
+        // cheap end-to-end test payment instead of the full rank price.
         const TEST_AMOUNT = (() => {
             const v = parseInt(new URLSearchParams(location.search).get('test'), 10);
             return Number.isInteger(v) && v >= 1 && v <= 250 ? v : null;
         })();
 
-        if (TEST_AMOUNT) {
-            const btn = document.getElementById('vip-btn');
-            if (btn) btn.textContent = `Get VIP — TEST ₱${TEST_AMOUNT}`;
+        const RANKS = {
+            tropa: { name: 'Tropa', price: 250, perks: [
+                'A <span>Tropa prefix</span> in chat and the player list',
+                '<span class="code-block" style="font-size:0.85em;">/hat</span> to wear any item on your head',
+                '<span class="code-block" style="font-size:0.85em;">/nick</span> with colors',
+                'Chat emotes like <span class="code-block" style="font-size:0.85em;">/hug</span> and <span class="code-block" style="font-size:0.85em;">/wave</span>',
+                'Two chat tags to pick from with <span class="code-block" style="font-size:0.85em;">/tags</span>'
+            ] },
+            barkada: { name: 'Barkada', price: 500, perks: [
+                'Everything in Tropa, with a <span>Barkada prefix</span>',
+                '<span class="code-block" style="font-size:0.85em;">/nick</span> with bold, italic and other formats',
+                '<span class="code-block" style="font-size:0.85em;">/skin url</span> to use your own skin image',
+                'Six more chat emotes',
+                'Two more chat tags'
+            ] },
+            lodi: { name: 'Lodi', price: 1000, perks: [
+                'Everything in Barkada, with a <span>Lodi prefix</span>',
+                'No cooldown when changing skins',
+                'The rest of the chat emotes',
+                'Two more chat tags'
+            ] }
+        };
+
+        function selectedRank() {
+            return document.querySelector('input[name="rank"]:checked').value;
         }
+
+        function renderRank() {
+            const key = selectedRank();
+            const r = RANKS[key];
+            document.getElementById('vip-perks').innerHTML = r.perks.map(p => `<li>${p}</li>`).join('');
+            const btn = document.getElementById('vip-btn');
+            btn.textContent = TEST_AMOUNT ? `Get ${r.name} — TEST ₱${TEST_AMOUNT}` : `Get ${r.name} — ₱${r.price.toLocaleString('en-US')}`;
+        }
+        document.getElementById('rank-picker').addEventListener('change', renderRank);
+        renderRank();
 
         async function startCheckout(e) {
             e.preventDefault();
@@ -716,7 +760,7 @@
             msg.textContent = 'Redirecting you to PayMongo…';
 
             try {
-                const payload = { username };
+                const payload = { username, rank: selectedRank() };
                 if (TEST_AMOUNT) payload.amount = TEST_AMOUNT;
 
                 const res = await fetch('/api/checkout', {

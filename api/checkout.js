@@ -1,14 +1,19 @@
 // api/checkout.js
 //
 // Vercel Serverless Function — creates a PayMongo Checkout Session for a
-// "The Crib" VIP rank purchase. The buyer's Minecraft username is attached as
-// metadata so the CribVip plugin can grant the rank when PayMongo fires the
-// `checkout_session.payment.paid` webhook.
+// "The Crib" rank purchase. The buyer's Minecraft username and the chosen rank
+// are attached as metadata so the CribVip plugin can grant the rank when it
+// sees the paid payment.
 //
 // POST /api/checkout
-// Body: { username: string, amount?: number (pesos, for testing only) }
+// Body: { username: string, rank?: 'tropa'|'barkada'|'lodi' (default tropa),
+//         amount?: number (pesos, for testing only) }
 
-const VIP_PRICE_PESOS = 250;
+const RANKS = {
+    tropa: { name: 'Tropa', pesos: 250 },
+    barkada: { name: 'Barkada', pesos: 500 },
+    lodi: { name: 'Lodi', pesos: 1000 }
+};
 const TEST_MIN_PESOS = 1;
 const USERNAME_RE = /^[A-Za-z0-9_]{1,16}$/;
 
@@ -32,24 +37,30 @@ export default async function handler(req, res) {
             });
         }
 
-        // Default to the real VIP price. An optional `amount` (>= ₱20 and < ₱250)
-        // is allowed only so you can run a cheap end-to-end test. The plugin's
-        // `require-amount-match` guard prevents test amounts from granting VIP in
+        const rankKey = body.rank === undefined ? 'tropa' : String(body.rank).toLowerCase();
+        if (!Object.hasOwn(RANKS, rankKey)) {
+            return res.status(400).json({ error: 'Pick a rank: tropa, barkada or lodi.' });
+        }
+        const rank = RANKS[rankKey];
+
+        // Default to the rank's real price. An optional `amount` (>= ₱1 and up to
+        // the price) is allowed only so you can run a cheap end-to-end test. The
+        // plugin's amount check keeps test amounts from granting a rank in
         // production.
-        let pesoAmount = VIP_PRICE_PESOS;
+        let pesoAmount = rank.pesos;
         if (body.amount !== undefined) {
             const requested = parseInt(body.amount, 10);
-            if (Number.isInteger(requested) && requested >= TEST_MIN_PESOS && requested <= VIP_PRICE_PESOS) {
+            if (Number.isInteger(requested) && requested >= TEST_MIN_PESOS && requested <= rank.pesos) {
                 pesoAmount = requested;
             }
         }
         const centavoAmount = pesoAmount * 100;
-        const isTest = pesoAmount !== VIP_PRICE_PESOS;
+        const isTest = pesoAmount !== rank.pesos;
 
         const itemName = isTest
-            ? `The Crib VIP (TEST ₱${pesoAmount})`
-            : 'The Crib — VIP Rank';
-        const description = `The Crib VIP rank for ${username}`;
+            ? `The Crib ${rank.name} (TEST ₱${pesoAmount})`
+            : `The Crib — ${rank.name} Rank`;
+        const description = `The Crib ${rank.name} rank for ${username}`;
 
         const response = await fetch('https://api.paymongo.com/v1/checkout_sessions', {
             method: 'POST',
@@ -77,11 +88,12 @@ export default async function handler(req, res) {
                         // Add 'gcash', 'paymaya', 'card' etc. once enabled on your
                         // PayMongo account. 'qrph' works for any bank/e-wallet QR.
                         payment_method_types: ['qrph'],
-                        reference_number: `vip-${username}`.slice(0, 32),
+                        reference_number: `${rankKey}-${username}`.slice(0, 32),
                         metadata: {
-                            minecraft_username: username
+                            minecraft_username: username,
+                            rank: rankKey
                         },
-                        success_url: `https://crib.stimmie.dev/success.html?u=${encodeURIComponent(username)}`,
+                        success_url: `https://crib.stimmie.dev/success.html?u=${encodeURIComponent(username)}&rank=${rankKey}`,
                         cancel_url: 'https://crib.stimmie.dev/?cancelled=true'
                     }
                 }

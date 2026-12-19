@@ -1,7 +1,7 @@
 // api/pending-grants.js
 //
 // Polled by the CribVip Minecraft plugin. Asks PayMongo for recent PAID
-// payments that carry a `minecraft_username` (i.e. VIP rank purchases — kape
+// payments that carry a `minecraft_username` (i.e. rank purchases — kape
 // donations don't set that metadata) and returns them. No database needed:
 // PayMongo is the source of truth, and the plugin dedupes locally by payment id.
 //
@@ -75,6 +75,7 @@ export default async function handler(req, res) {
                     grants.push({
                         id: p.id,
                         username: String(username),
+                        rank: a.metadata.rank ? String(a.metadata.rank) : null,
                         amount: a.amount,
                         currency: a.currency,
                         paid_at: paidAt
