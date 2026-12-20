@@ -302,6 +302,17 @@
             letter-spacing: 0.5px;
         }
 
+        .panel p.gcash {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            user-select: all;
+        }
+
+        #donate { scroll-margin-top: 20px; }
+
         .cmd-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -449,6 +460,9 @@
                     <a href="wiki/index.html" class="discord-btn" style="background:#334155;border-color:#475569;">
                         📖 Wiki
                     </a>
+                    <a href="#donate" class="discord-btn" style="background:#334155;border-color:#475569;">
+                        Donate
+                    </a>
                 </div>
                 <div class="player-count" id="status-text">Pinging server...</div>
             </div>
@@ -556,6 +570,14 @@
                     <li><a href="https://wisehosting.com/tools" target="_blank">Other tools (Wisehosting)</a></li>
                 </ul>
             </div>
+
+            <!-- Donate -->
+            <div class="panel full-width" id="donate">
+                <h2>Donate</h2>
+                <p>I pay for the server myself. If you want to chip in, you can send any amount through GCash.</p>
+                <p class="gcash">0960 687 8535, Simonee Ezekiel Mariquit</p>
+                <p>After you send, post a screenshot in the support channel on <a href="https://mc.stimmie.dev/discord" target="_blank">our Discord</a> with your Minecraft username, so I know it's from you.</p>
+            </div>
         </div>
 
         <!-- Footer -->
@@ -563,6 +585,7 @@
             <div style="margin-bottom: 12px;">
                 <a href="https://discord.gg/qdZfGqeubN" target="_blank">Discord</a> &nbsp;|&nbsp; 
                 <a href="wiki/index.html">Commands Wiki</a> &nbsp;|&nbsp; 
+                <a href="#donate">Donate</a> &nbsp;|&nbsp; 
                 <a href="https://stimmie.dev">Portfolio</a> &nbsp;|&nbsp; 
                 <a href="https://github.com/smmariquit">GitHub</a>
             </div>
