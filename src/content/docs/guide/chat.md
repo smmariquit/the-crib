@@ -1,6 +1,6 @@
 ---
 title: Chat
-description: Local and global chat, private messages, mentions and tags.
+description: Local and global chat, private messages, mentions and the sidebar.
 ---
 
 ## Local and global
@@ -13,8 +13,8 @@ To send one local message without switching, type `/l <message>`.
 
 - `/msg <player> <message>` sends one.
 - `/r <message>` replies to the last one.
-- `/msgtoggle` turns private messages off.
 - `/ignore <player>` hides someone. Use it again to undo.
+- `/mail send <player> <message>` leaves a message for someone who's offline, and `/mail read` shows what you got.
 
 ## Mentions
 
@@ -22,9 +22,9 @@ Type someone's name in chat and it lights up for them in mango. They get a small
 
 Hover over a name in chat to see that player's level, playtime and balance. Click it to start a private message.
 
-## Tags and the sidebar
+## Nicknames and the sidebar
 
-`/tags` lets you pick a chat tag. You can unlock more by [leveling up](/guide/levels/).
+`/nick <name>` changes the name other players see in chat, and `/realname <nick>` shows who is behind one.
 
 `/sb` shows or hides the sidebar with your balance, playtime and claim blocks. The server remembers your choice.
 

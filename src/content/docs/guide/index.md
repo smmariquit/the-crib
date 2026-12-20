@@ -23,7 +23,7 @@ The server address is `mc.stimmie.dev` for Java and Bedrock. Bedrock uses port `
 
 ## Community
 
-- [Chat](/guide/chat/) covers local and global chat, mentions and tags.
+- [Chat](/guide/chat/) covers local and global chat, mentions and nicknames.
 - [Pets, marriage and sitting](/guide/hangout/) is the fun stuff.
 
 ## Reference
