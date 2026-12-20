@@ -26,7 +26,7 @@ export default defineConfig({
       sidebar: [
         { label: 'Start', items: ['guide', 'guide/joining', 'guide/first-steps', 'guide/rules'] },
         { label: 'Playing', items: ['guide/travel', 'guide/claims', 'guide/money', 'guide/levels', 'guide/kits'] },
-        { label: 'Community', items: ['guide/chat', 'guide/hangout', 'guide/ranks'] },
+        { label: 'Community', items: ['guide/chat', 'guide/hangout'] },
         { label: 'Reference', items: ['guide/commands', 'guide/help'] },
       ],
       disable404Route: true,

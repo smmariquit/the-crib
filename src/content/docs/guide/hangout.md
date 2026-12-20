@@ -13,7 +13,7 @@ Type `/marry <player>` to propose. They accept the same way. `/divorce` ends it.
 
 ## Sitting
 
-`/sit` sits you down where you are. Barkada and Lodi ranks get extra sit poses.
+`/sit` sits you down where you are.
 
 ## The map and the hot tub
 

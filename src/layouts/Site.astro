@@ -1,6 +1,6 @@
 ---
-interface Props { title: string; description?: string; noindex?: boolean; }
-const { title, description = "Play survival with your barkada on Java or Bedrock at mc.stimmie.dev. It's free.", noindex = false } = Astro.props;
+interface Props { title: string; description?: string; noindex?: boolean; bare?: boolean; }
+const { title, description = "Play survival with your friends on Java or Bedrock at mc.stimmie.dev. It's free.", noindex = false, bare = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -26,29 +26,31 @@ const { title, description = "Play survival with your barkada on Java or Bedrock
 <slot name="head" />
 </head>
 <body>
+{!bare && (
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/"><img src="/crib.png" alt="" width="36" height="36">The Crib</a>
     <nav class="site-nav" aria-label="Main">
       <a href="/guide/">Guide</a>
-      <a class="link-extra" href="/ranks/">Ranks</a>
       <a class="link-extra" href="https://map.stimmie.dev">Map</a>
       <a class="link-extra" href="https://discord.gg/qdZfGqeubN">Discord</a>
+      <a class="link-extra" href="/#donate">Donate</a>
       <button class="btn btn-quiet" type="button" data-copy="mc.stimmie.dev">Copy address</button>
     </nav>
   </div>
 </header>
+)}
 <main>
 <slot />
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p class="big">Bring your barkada.</p>
+    {!bare && <p class="big">Bring your friends.</p>}
     <p class="links">
       <a href="/guide/">Guide</a>
-      <a class="link-extra" href="/ranks/">Ranks</a>
       <a href="https://map.stimmie.dev">Live map</a>
       <a href="https://discord.gg/qdZfGqeubN">Discord</a>
+      <a href="/#donate">Donate</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="https://stimmie.dev">Portfolio</a>

@@ -20,7 +20,7 @@ To send one local message without switching, type `/l <message>`.
 
 Type someone's name in chat and it lights up for them in mango. They get a small sound and a message over their hotbar. `/mentiontoggle` turns that off for you.
 
-Hover over a name in chat to see that player's rank, playtime and balance. Click it to start a private message.
+Hover over a name in chat to see that player's level, playtime and balance. Click it to start a private message.
 
 ## Tags and the sidebar
 
