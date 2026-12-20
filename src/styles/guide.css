@@ -1,0 +1,36 @@
+/* Colors, fonts and nothing else. Layout stays Starlight's. */
+:root {
+  --sl-font: var(--font-text);
+  --sl-font-mono: var(--font-code);
+
+  --sl-color-white: oklch(97% 0.025 79);
+  --sl-color-gray-1: var(--color-text);
+  --sl-color-gray-2: oklch(86% 0.032 77);
+  --sl-color-gray-3: oklch(74% 0.03 75);
+  --sl-color-gray-4: oklch(55% 0.025 60);
+  --sl-color-gray-5: oklch(33% 0.02 35);
+  --sl-color-gray-6: var(--color-raised);
+  --sl-color-gray-7: oklch(20% 0.013 25);
+  --sl-color-black: var(--color-bg);
+
+  --sl-color-accent-low: oklch(30% 0.07 28);
+  --sl-color-accent: var(--color-coral);
+  --sl-color-accent-high: oklch(84% 0.1 40);
+
+  --sl-color-text-accent: var(--sl-color-accent-high);
+  --sl-color-hairline: var(--color-line);
+  --sl-color-hairline-light: var(--color-line);
+  --sl-color-hairline-shade: var(--color-line);
+}
+
+.site-title { font-weight: 600; }
+.content-panel h1, .sl-markdown-content h1, .sl-markdown-content h2, .sl-markdown-content h3 { font-weight: 600; letter-spacing: -0.01em; }
+
+.sl-markdown-content :not(pre) > code {
+  color: var(--color-apricot);
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+}
+.sl-markdown-content a:not(.sl-link-button) { color: var(--color-coral); }
+.sl-markdown-content a:not(.sl-link-button):hover { color: var(--color-mango); }
+.sl-markdown-content li::marker { color: var(--color-mango); }
