@@ -82,20 +82,14 @@
 </head>
 <body>
     <div class="card">
-        <h1>Thank you for supporting The Crib! ✦</h1>
-        <p>Your <strong style="color:var(--accent-main)" id="rank">VIP</strong> rank for <span class="user" id="user">your account</span> is on its way.</p>
-        <p>If you're online, it applies within a few seconds. If you're offline, it will be granted automatically the next time you join <strong>mc.stimmie.dev</strong>.</p>
+        <h1>Thanks for stopping by, <span class="user" id="user">friend</span>!</h1>
+        <p>Join us at <strong>mc.stimmie.dev</strong>.</p>
         <a class="btn" href="/">Back to The Crib</a>
     </div>
     <script>
         const u = new URLSearchParams(location.search).get('u');
         if (u && /^[A-Za-z0-9_]{1,16}$/.test(u)) {
             document.getElementById('user').textContent = u;
-        }
-        const ranks = { tropa: 'Tropa', barkada: 'Barkada', lodi: 'Lodi' };
-        const r = new URLSearchParams(location.search).get('rank');
-        if (Object.hasOwn(ranks, r)) {
-            document.getElementById('rank').textContent = ranks[r];
         }
     </script>
 </body>
