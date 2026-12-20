@@ -1,0 +1,74 @@
+---
+import Site from '../layouts/Site.astro';
+---
+<Site title="The Crib">
+<link rel="preload" as="image" href="/spawn-2000.webp" imagesrcset="/spawn-900.webp 900w, /spawn-2000.webp 2000w" imagesizes="100vw" fetchpriority="high" slot="head">
+<section class="hero">
+  <picture>
+    <source srcset="/spawn-900.webp 900w, /spawn-2000.webp 2000w" sizes="100vw" type="image/webp">
+    <img src="/spawn-2000.webp" alt="The spawn build at The Crib, with a cliffside hall above a pool and players standing along the path" width="2000" height="868" fetchpriority="high">
+  </picture>
+  <div class="wrap">
+    <h1>Tambay ka muna.</h1>
+    <p class="lede">Play survival with your barkada on Java or Bedrock. It's free.</p>
+    <div class="actions">
+      <button class="btn btn-lg" type="button" data-copy="mc.stimmie.dev">Copy <span class="code">mc.stimmie.dev</span></button>
+      <a href="/guide/">Read the guide</a>
+      <a href="https://discord.gg/qdZfGqeubN">Join the Discord</a>
+    </div>
+    <p class="note">Bedrock players use port 19132.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Join in a minute</h2>
+    <div class="cols">
+      <div>
+        <h3>Java</h3>
+        <ol class="steps">
+          <li>Open Multiplayer and choose Add Server.</li>
+          <li>Paste <code>mc.stimmie.dev</code> and join.</li>
+          <li>Type <code>/register &lt;password&gt; &lt;password&gt;</code> the first time. After that you type <code>/login &lt;password&gt;</code>.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Bedrock</h3>
+        <ol class="steps">
+          <li>Open the Servers tab and choose Add Server.</li>
+          <li>Use <code>mc.stimmie.dev</code> as the address and <code>19132</code> as the port.</li>
+          <li>Register and log in the same way as Java.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="section-intro" style="margin-top: var(--space-md)">You don't need to buy Minecraft. Cracked accounts work. The <a href="/guide/joining/">full steps</a> are in the guide.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <h2>What it's like</h2>
+    <ul class="arrow-list">
+      <li>You play survival in a 10,000 block world. Spawn stays peaceful.</li>
+      <li>Your first chest makes a free claim.</li>
+      <li>You earn money by mining, farming and fighting, and you spend it in the shop.</li>
+      <li>Ten levels give you small perks as you play.</li>
+      <li>The <a href="https://map.stimmie.dev">live map</a> shows where everyone is building.</li>
+      <li>Ranks open in January. They're cosmetic, and nobody can buy items or money.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Start with the guide</h2>
+    <ul class="guide-links">
+      <li><a href="/guide/first-steps/"><strong>First steps</strong><span>Get your gear, read the rules and make your first claim.</span></a></li>
+      <li><a href="/guide/travel/"><strong>Travel</strong><span>Teleport at random or to a friend, and set your homes.</span></a></li>
+      <li><a href="/guide/money/"><strong>Money</strong><span>Sell items, shop and use the auction house.</span></a></li>
+      <li><a href="/guide/levels/"><strong>Levels</strong><span>See what the ten levels cost and unlock.</span></a></li>
+      <li><a href="/guide/commands/"><strong>Commands</strong><span>Find every player command in one place.</span></a></li>
+    </ul>
+  </div>
+</section>
+</Site>

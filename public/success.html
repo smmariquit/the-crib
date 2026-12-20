@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank you | The Crib</title>
+<meta name="description" content="Play survival with your barkada on Java or Bedrock at mc.stimmie.dev. It's free.">
+<meta name="theme-color" content="#181110">
+<link rel="icon" type="image/png" href="/crib.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/crib.css">
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:site_name" content="The Crib">
+<meta property="og:title" content="The Crib">
+<meta property="og:description" content="Play survival with your barkada on Java or Bedrock at mc.stimmie.dev. It's free.">
+<meta property="og:image" content="https://crib.stimmie.dev/og.jpg">
+<meta property="og:url" content="https://crib.stimmie.dev/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://crib.stimmie.dev/og.jpg">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/crib.png" alt="" width="36" height="36">The Crib</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/guide/">Guide</a>
+      <a class="link-extra" href="/ranks/">Ranks</a>
+      <a class="link-extra" href="https://map.stimmie.dev">Map</a>
+      <a class="link-extra" href="https://discord.gg/qdZfGqeubN">Discord</a>
+      <button class="btn btn-quiet" type="button" data-copy="mc.stimmie.dev">Copy address</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap page">
+<div class="thanks">
+<h1>Salamat, <span class="who" id="user">friend</span>.</h1>
+<p>Your <span class="rank" id="rank">new</span> rank is on its way.</p>
+<p>If you're online, it applies in a few seconds. If you're offline, it applies the next time you join <code>mc.stimmie.dev</code>.</p>
+<p>If it doesn't show up, tell us on <a href="https://discord.gg/qdZfGqeubN">Discord</a>.</p>
+<a class="btn" href="/">Back to The Crib</a>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const u = q.get('u');
+  if (u && /^[A-Za-z0-9_]{1,16}$/.test(u)) document.getElementById('user').textContent = u;
+  const ranks = { tropa: 'Tropa', barkada: 'Barkada', lodi: 'Lodi' };
+  const r = q.get('rank');
+  if (r && Object.hasOwn(ranks, r)) document.getElementById('rank').textContent = ranks[r];
+</script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="big">Bring your barkada.</p>
+    <p class="links">
+      <a href="/guide/">Guide</a>
+      <a class="link-extra" href="/ranks/">Ranks</a>
+      <a href="https://map.stimmie.dev">Live map</a>
+      <a href="https://discord.gg/qdZfGqeubN">Discord</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="https://stimmie.dev">Portfolio</a>
+    </p>
+    <p class="fine">The Crib isn't affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB. &copy; 2026 The Crib by Stimmie.</p>
+  </div>
+</footer>
+<p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>
+<script src="/crib.js" defer></script>
+</body>
+</html>

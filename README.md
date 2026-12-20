@@ -1,9 +1,11 @@
 # the-crib
 
-## 📊 Current State of the Code
-- **Tech Stack:** Static / Basic Scripts
-- **Repository Size:** 7 tracked files
-- **Latest Update:** `a57f16a chore: add stale issue and PR validators`
+The site for The Crib at crib.stimmie.dev. The guide is built with Astro Starlight. The home page, legal pages and static assets live in `public/`, and `functions/api/` holds the Cloudflare Pages functions.
 
----
-*☕ If you found this project useful, you can support my work at [kape.stimmie.dev](https://kape.stimmie.dev)!*
+```
+npm ci
+npm run dev      # local site
+npm run build    # writes dist/
+```
+
+Cloudflare Pages deploys `dist/` with `wrangler pages deploy dist --project-name=the-crib` (see `.github/workflows/deploy-cloudflare.yml`). Guide pages are Markdown in `src/content/docs/guide/`.
