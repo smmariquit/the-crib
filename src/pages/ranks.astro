@@ -2,9 +2,9 @@
 import Site from '../layouts/Site.astro';
 const API = import.meta.env.DEV ? 'http://localhost:8790' : 'https://mc.stimmie.dev';
 const ranks = [
-  { id: 'tropa', name: 'Tropa', price: '₱99', term: 'for 30 days', gets: ['A Tropa tag in chat', 'A teal name in chat and the player list', '/hat, to wear any block on your head'] },
-  { id: 'petmalu', name: 'Petmalu', price: '₱500', term: 'forever', gets: ['Everything in Tropa, with a Petmalu tag', '/namecolor, to pick the color of your name', '/chatcolor, to pick the color of your messages'] },
-  { id: 'lodi', name: 'Lodi', price: '₱1,000', term: 'forever', gets: ['Everything in Petmalu, with a Lodi tag', 'Gradient colors for your name', '/mytag, to write your own tag'] },
+  { id: 'epic', name: 'Epic', price: '₱99', term: 'for 30 days', gets: ['An Epic tag in chat', 'A teal name in chat and the player list', '/hat, to wear any block on your head'] },
+  { id: 'legend', name: 'Legend', price: '₱500', term: 'forever', gets: ['Everything in Epic, with a Legend tag', '/namecolor, to pick the color of your name', '/chatcolor, to pick the color of your messages'] },
+  { id: 'mythic', name: 'Mythic', price: '₱1,000', term: 'forever', gets: ['Everything in Legend, with a Mythic tag', 'Gradient colors for your name', '/mytag, to write your own tag'] },
 ];
 ---
 <Site title="Store | The Crib" description="Get a rank on The Crib with GCash, Maya or a bank app.">
@@ -23,7 +23,7 @@ const ranks = [
             <span class="rank-name">{r.name}</span>
           </span>
           <span class="rank-price">{r.price} <small>{r.term}</small></span>
-          <span class="chat" aria-hidden="true"><b>{r.name.toUpperCase()}</b> <i>{'you'}</i>{r.id === 'lodi' && ' [yourtag]'} → <span>hi guys</span></span>
+          <span class="chat" aria-hidden="true"><b>{r.name.toUpperCase()}</b> <i>{'you'}</i>{r.id === 'mythic' && ' [yourtag]'} → <span>hi guys</span></span>
           <span class="rank-gets">{r.gets.map((g) => <span>{g}</span>)}</span>
         </label>
       ))}
@@ -33,8 +33,8 @@ const ranks = [
       <div class="field">
         <h2>Pay <span id="price">₱99</span></h2>
         <p>Scan this with GCash, Maya or your bank app, then screenshot the receipt.</p>
-        <img class="qr" id="qr" src="/img/qr-tropa.png" width="616" height="617" alt="GCash QR code for ₱99">
-        <a class="btn btn-quiet" id="qr-save" href="/img/qr-tropa.png" download="the-crib-tropa.png">Save QR code</a>
+        <img class="qr" id="qr" src="/img/qr-epic.png" width="616" height="617" alt="GCash QR code for ₱99">
+        <a class="btn btn-quiet" id="qr-save" href="/img/qr-epic.png" download="the-crib-epic.png">Save QR code</a>
         <p class="meta">If you're on your phone, save the code and upload it in the app's QR scanner. You can also send to 0960 687 8535 (Simonee Ezekiel Mariquit).</p>
         <button class="btn btn-quiet" type="button" data-copy="09606878535">Copy number</button>
       </div>
@@ -167,9 +167,9 @@ const ranks = [
     display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0;
     padding: var(--space-sm); border: 1px solid var(--color-line); border-radius: var(--radius-panel); cursor: pointer;
   }
-  .rank-tropa { --rank: var(--color-teal); }
-  .rank-petmalu { --rank: var(--color-mango); }
-  .rank-lodi { --rank: var(--color-coral); }
+  .rank-epic { --rank: var(--color-teal); }
+  .rank-legend { --rank: var(--color-mango); }
+  .rank-mythic { --rank: var(--color-coral); }
   .rank input { accent-color: var(--rank); width: 1.25rem; height: 1.25rem; margin: 0; }
   .rank:hover { background: var(--color-raised); }
   .rank:active { background: var(--color-sunk); }
@@ -183,8 +183,8 @@ const ranks = [
   .rank-gets { display: grid; gap: 0.375rem; color: var(--color-dim); }
   .chat { padding: 0.5rem 0.75rem; background: var(--color-sunk); border-radius: var(--radius-control); font-family: var(--font-code); font-size: var(--text-sm); overflow-wrap: anywhere; }
   .chat b, .chat i { color: var(--rank); font-style: normal; }
-  .rank-petmalu .chat span { color: var(--color-teal); }
-  .rank-lodi .chat i { background: linear-gradient(90deg, var(--color-coral), var(--color-mango)); background-clip: text; color: transparent; }
+  .rank-legend .chat span { color: var(--color-teal); }
+  .rank-mythic .chat i { background: linear-gradient(90deg, var(--color-coral), var(--color-mango)); background-clip: text; color: transparent; }
 
   .field input {
     width: 100%; min-height: 3rem; padding: 0.625rem 0.875rem; font: inherit; color: var(--color-text);
