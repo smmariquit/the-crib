@@ -17,7 +17,7 @@ export function payload(pesos) {
 
 /** A PNG data URL, so a phone can save it and open it in the bank app. */
 export function qrImage(pesos) {
-  const qr = qrcode(0, 'M');
+  const qr = qrcode(0, 'L');
   qr.addData(payload(pesos));
   qr.make();
   const size = qr.getModuleCount(), cell = 12, edge = 4;
