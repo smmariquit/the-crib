@@ -1,0 +1,13 @@
+---
+// Each letter is one pixel. d is the dark edge, m the main color, l the light side, w the shine.
+const ART = {
+  epic: ['....dddddd....', '...dllllmmd...', '..dlwwllmmmd..', '.dlwwlllmmmmd.', 'dllllllmmmmmmd', 'dddddddddddddd', 'dllllwlmmmmmmd', '.dlllwlmmmmmd.', '..dllwlmmmmd..', '...dllwmmmd...', '....dlwmmd....', '.....dlmd.....', '......dd......'],
+  legend: ['......dd......', '.....dlmd.....', 'dd...dlmd...dd', 'dld.dllmmd.dmd', 'dlldllwlmmdmmd', 'dlwllwwlmmmmmd', 'dlwlllwlmmmmmd', 'dllllllmmmmmmd', '.dllrrlmmrrmd.', '.dllrrlmmrrmd.', '.dllllmmmmmmd.', '.dddddddddddd.', '.dlwlllmmmmmd.', '.dddddddddddd.'],
+  mythic: ['......dd......', '.....dlmd.....', '.....dlmd.....', '....dllmmd....', '....dlwlmd....', '.ddddlwwlmdddd', 'dllllwwwwlmmmd', '.dlllwwwwlmmd.', '..ddlwwwwlmd..', '...dllwwlmmd..', '...dlllllmmd..', '..dlllddlmmmd.', '..dlldd.ddmmd.', '..ddd.....ddd.'],
+};
+const { rank } = Astro.props;
+const rows = ART[rank as keyof typeof ART];
+---
+<svg class="art" viewBox={`0 0 14 ${rows.length}`} shape-rendering="crispEdges" aria-hidden="true">
+  {rows.flatMap((row, y) => [...row].map((p, x) => p !== '.' && <rect class={p} x={x} y={y} width="1.02" height="1.02" />))}
+</svg>

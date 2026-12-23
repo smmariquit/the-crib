@@ -1,6 +1,6 @@
 ---
-interface Props { title: string; description?: string; noindex?: boolean; bare?: boolean; }
-const { title, description = "Play survival with your friends on Java or Bedrock at mc.stimmie.dev. It's free.", noindex = false, bare = false } = Astro.props;
+interface Props { title: string; description?: string; noindex?: boolean; bare?: boolean; footer?: boolean; }
+const { title, description = "Play survival with your friends on Java or Bedrock at mc.stimmie.dev. It's free.", noindex = false, bare = false, footer = true } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -43,6 +43,7 @@ const { title, description = "Play survival with your friends on Java or Bedrock
 <main>
 <slot />
 </main>
+{footer && (
 <footer class="site-footer">
   <div class="wrap">
     {!bare && <p class="big">Bring your friends.</p>}
@@ -59,6 +60,7 @@ const { title, description = "Play survival with your friends on Java or Bedrock
     <p class="fine">The Crib isn't affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB. &copy; 2026 The Crib by Stimmie.</p>
   </div>
 </footer>
+)}
 <p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>
 <script is:inline src="/crib.js" defer></script>
 </body>

@@ -1,211 +1,375 @@
 ---
 import Site from '../layouts/Site.astro';
-const API = import.meta.env.DEV ? 'http://localhost:8790' : 'https://mc.stimmie.dev';
-const ranks = [
-  { id: 'epic', name: 'Epic', price: '₱99', term: 'for 30 days', gets: ['An Epic tag in chat', 'A teal name in chat and the player list', '/hat, to wear any block on your head'] },
-  { id: 'legend', name: 'Legend', price: '₱500', term: 'forever', gets: ['Everything in Epic, with a Legend tag', '/namecolor, to pick the color of your name', '/chatcolor, to pick the color of your messages'] },
-  { id: 'mythic', name: 'Mythic', price: '₱1,000', term: 'forever', gets: ['Everything in Legend, with a Mythic tag', 'Gradient colors for your name', '/mytag, to write your own tag'] },
-];
+import PixelArt from '../components/PixelArt.astro';
+import { RANKS, peso } from '../lib/store.js';
+
+const gets = {
+  epic: ['An Epic tag in chat', 'A teal name in chat and the player list', '/hat, to wear any block on your head'],
+  legend: ['Everything in Epic, with a Legend tag', '/namecolor, to pick the color of your name', '/chatcolor, to pick the color of your messages'],
+  mythic: ['Everything in Legend, with a Mythic tag', 'Gradient colors for your name', '/mytag, to write your own tag'],
+};
+const ranks = Object.entries(RANKS).map(([id, r]) => ({ id, ...r, gets: gets[id as keyof typeof gets] }));
 ---
-<Site title="Store | The Crib" description="Get a rank on The Crib with GCash, Maya or a bank app.">
-<div class="wrap page ranks">
-  <h1>Store</h1>
-  <p class="lead">Buy a rank and everyone online gets double mcMMO XP for an hour.</p>
-  <p>Ranks help me run The Crib. They change how you look in game. You can't buy money or items here.</p>
-
-  <form id="rank-form" data-api={API} novalidate>
-    <fieldset>
-      <legend>Pick a rank</legend>
-      {ranks.map((r, i) => (
-        <label class={`rank rank-${r.id}`}>
-          <span class="rank-top">
-            <input type="radio" name="rank" value={r.id} data-price={r.price} checked={i === 0}>
-            <span class="rank-name">{r.name}</span>
-          </span>
-          <span class="rank-price">{r.price} <small>{r.term}</small></span>
-          <span class="chat" aria-hidden="true"><b>{r.name.toUpperCase()}</b> <i>{'you'}</i>{r.id === 'mythic' && ' [yourtag]'} → <span>hi guys</span></span>
-          <span class="rank-gets">{r.gets.map((g) => <span>{g}</span>)}</span>
-        </label>
-      ))}
-    </fieldset>
-
-    <div class="checkout">
-      <div class="field">
-        <h2>Pay <span id="price">₱99</span></h2>
-        <p>Scan this with GCash, Maya or your bank app, then screenshot the receipt.</p>
-        <img class="qr" id="qr" src="/img/qr-epic.png" width="616" height="617" alt="GCash QR code for ₱99">
-        <a class="btn btn-quiet" id="qr-save" href="/img/qr-epic.png" download="the-crib-epic.png">Save QR code</a>
-        <p class="meta">If you're on your phone, save the code and upload it in the app's QR scanner. You can also send to 0960 687 8535 (Simonee Ezekiel Mariquit).</p>
-        <button class="btn btn-quiet" type="button" data-copy="09606878535">Copy number</button>
-      </div>
-
-      <div>
-        <div class="field">
-          <label for="username">Minecraft username</label>
-          <input id="username" name="username" type="text" maxlength="17" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="username-help" required>
-          <p class="meta" id="username-help">Join the server once before you buy. Bedrock names start with a dot, like .steve</p>
-        </div>
-
-        <div class="field">
-          <label for="receipt">Receipt screenshot</label>
-          <input id="receipt" name="receipt" type="file" accept="image/*" aria-describedby="receipt-help" required>
-          <p class="meta" id="receipt-help">Anthropic's AI reads the receipt. I keep the reference number and not the picture. <a href="/privacy.html">Privacy</a></p>
-        </div>
-
-        <p class="form-error" id="form-error" role="alert"></p>
-        <button class="btn btn-lg" id="submit" type="submit">Get my rank</button>
-        <p class="meta">You get the rank right after you upload. I ban people who send fake receipts.</p>
-      </div>
+<Site title="The Crib Store" description="Get Epic, Legend or Mythic on The Crib. Pay with GCash, Maya or your bank app." bare>
+<div class="store">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="top">
+      <button class="chip" id="user" type="button">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3" /><path d="M2 14c0-3.3 2.7-5 6-5s6 1.7 6 5z" /></svg>
+        <span id="user-name">Username</span>
+      </button>
+      <button class="chip chip-main" id="basket-open" type="button">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 1.5 3.3 6H1v2h1l1 6.500h10L14 8h1V6h-2.300l-1.9-4.5-1.8.8L10.5 6h-5L7 2.300z" /></svg>
+        Basket <span id="basket-count"></span>
+      </button>
     </div>
-  </form>
 
-  <div class="done" id="done" tabindex="-1" hidden>
-    <h2 id="done-title"></h2>
-    <p id="done-text"></p>
+    <header class="head">
+      <div class="side">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4" /><path d="M1 21c0-4.5 3.5-7 8-7s8 2.5 8 7z" /><path d="M15.5 4.300a4 4 0 0 1 0 7.400M18.5 14.500c2.7.9 4.5 3 4.5 6.500h-3.5" /></svg>
+        <p>mc.stimmie.dev<button type="button" data-copy="mc.stimmie.dev" aria-label="Copy the server address">Click to Copy</button></p>
+      </div>
+      <h1><img src="/crib.png" alt="" width="72" height="72">The Crib</h1>
+      <div class="side side-right">
+        <p>Join our Discord<a href="https://discord.gg/qdZfGqeubN">Click to Join</a></p>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M19.5 5.300A17 17 0 0 0 15.3 4l-.6 1.200a16 16 0 0 0-5.4 0L8.7 4a17 17 0 0 0-4.2 1.300C1.8 9.3 1.1 13.2 1.5 17a17 17 0 0 0 5.2 2.600l1.1-1.8-1.7-.8.4-.3a12 12 0 0 0 11 0l.4.3-1.7.8 1.1 1.800a17 17 0 0 0 5.2-2.600c.4-4.4-.8-8.3-3-11.700zM8.7 14.700c-1 0-1.9-1-1.9-2.100s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.100zm6.6 0c-1 0-1.9-1-1.9-2.100s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.100z" /></svg>
+      </div>
+    </header>
+
+    <nav class="panel cats" aria-label="Store">
+      <a href="/">Home</a><a href="/ranks" aria-current="page">Ranks</a><a href="/guide/">Guide</a><a href="https://map.stimmie.dev">Map</a><a href="https://discord.gg/qdZfGqeubN">Support</a>
+    </nav>
+
+    <div class="cols">
+      <div>
+        <div class="panel about">
+          <p>Buy a rank and everyone online gets double mcMMO XP for an hour. If you already have one, you only pay the difference.</p>
+          <p>Ranks help me run The Crib. They change how you look in game. You can't buy money or items here.</p>
+        </div>
+        <noscript><p class="panel">The store needs JavaScript. Turn it on, or message me on Discord to buy a rank.</p></noscript>
+        <ul class="grid">
+          {ranks.map((r) => (
+            <li class={`panel card rank-${r.id}`} data-rank={r.id}>
+              <button class="look" type="button" data-details aria-haspopup="dialog">
+                <PixelArt rank={r.id} />
+                <strong>{r.name}</strong>
+                <span class="more">See what you get</span>
+              </button>
+              <p class="price"><s hidden></s> <b>{peso(r.price)}</b> <small>{r.term}</small></p>
+              <div class="buy">
+                <button class="add" type="button" data-add>Add to Basket</button>
+                <button class="gift" type="button" data-gift aria-label={`Gift ${r.name} to a friend`} title="Gift to a friend">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5h6v3H1zM9 5h6v3H9zM2 9h5v6H2zM9 9h5v6H9zM8 4C7 1 3.5 1 3.5 3S6 4.5 8 4.5 12.5 5 12.5 3 9 1 8 4z" /></svg>
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <aside aria-label="Supporters">
+        <section class="panel"><h2>Top Supporter</h2><p id="top">Nobody yet this month.</p></section>
+        <section class="panel" id="goal" hidden>
+          <h2>Monthly Goal</h2>
+          <progress id="goal-bar" aria-label="Monthly goal"></progress>
+          <p id="goal-text"></p>
+        </section>
+        <section class="panel"><h2>Recent Purchases</h2><ul id="recent"><li>Nobody's bought one yet.</li></ul></section>
+      </aside>
+    </div>
   </div>
 
-  <p class="meta help">Paid but didn't get your rank? Message me on <a href="https://discord.gg/qdZfGqeubN">Discord</a>.</p>
+  {ranks.map((r) => (
+    <dialog class={`rank-${r.id}`} id={`about-${r.id}`} aria-labelledby={`about-${r.id}-name`}>
+      <form method="dialog"><button class="close" aria-label="Close">✕</button></form>
+      <PixelArt rank={r.id} />
+      <h2 id={`about-${r.id}-name`}>{r.name}</h2>
+      <p class="chat"><b>[{r.name}]</b> <i data-me>steve</i> <span>hi guys</span></p>
+      <ul>{r.gets.map((g) => <li>{g}</li>)}</ul>
+      <button class="add" type="button" data-add={r.id}>Add to Basket</button>
+    </dialog>
+  ))}
+
+  <dialog id="login" aria-labelledby="login-title">
+    <form method="dialog"><button class="close" aria-label="Close">✕</button></form>
+    <form id="login-form" novalidate>
+      <h2 id="login-title">What's your username?</h2>
+      <fieldset class="edition">
+        <legend class="sr-only">Which Minecraft do you play?</legend>
+        <label><input type="radio" name="edition" value="java" checked> Java</label>
+        <label><input type="radio" name="edition" value="bedrock"> Bedrock</label>
+      </fieldset>
+      <label class="sr-only" for="login-name">Minecraft username</label>
+      <input id="login-name" name="name" placeholder="Minecraft username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="login-hint login-error">
+      <p class="hint" id="login-hint">Join the server once before you buy.</p>
+      <p class="error" id="login-error" role="alert"></p>
+      <button class="add" type="submit">Continue</button>
+    </form>
+  </dialog>
+
+  <dialog id="basket" aria-labelledby="basket-title">
+    <form method="dialog"><button class="close" aria-label="Close">✕</button></form>
+    <h2 id="basket-title">Your Basket</h2>
+    <ul id="lines"></ul>
+    <p class="total" id="total-row">Total <b id="total"></b></p>
+    <p class="error" id="basket-error" role="alert"></p>
+    <a class="add" id="checkout" href="/checkout">Checkout</a>
+    <form method="dialog"><button class="back">Keep shopping</button></form>
+  </dialog>
 </div>
 </Site>
 
 <script>
-  const form = document.getElementById('rank-form') as HTMLFormElement;
-  const error = document.getElementById('form-error')!;
-  const submit = document.getElementById('submit') as HTMLButtonElement;
-  const username = form.elements.namedItem('username') as HTMLInputElement;
-  const receipt = form.elements.namedItem('receipt') as HTMLInputElement;
+  import { RANKS, MAX_ITEMS, peso, load, save, post, el } from '../lib/store.js';
 
-  const showPrice = () => {
-    const picked = form.querySelector<HTMLInputElement>('input[name=rank]:checked')!;
-    document.getElementById('price')!.textContent = picked.dataset.price!;
-    const qr = document.getElementById('qr') as HTMLImageElement;
-    const save = document.getElementById('qr-save') as HTMLAnchorElement;
-    qr.src = save.href = `/img/qr-${picked.value}.png`;
-    qr.alt = `GCash QR code for ${picked.dataset.price}`;
-    save.download = `the-crib-${picked.value}.png`;
-  };
-  form.addEventListener('change', showPrice);
-  showPrice();
+  const $ = (id) => document.getElementById(id);
+  const state = load();
+  let quotes = {};
+  let after = null; // what to do once the username dialog is done
 
-  function fail(message: string, field?: HTMLInputElement) {
-    error.textContent = message;
-    field?.setAttribute('aria-invalid', 'true');
-    field?.focus();
+  const quote = (player) => quotes[player]?.prices;
+  const priceOf = (i) => quote(i.player) ? quote(i.player)[i.rank] : RANKS[i.rank].price;
+
+  async function refresh(extra = []) {
+    const players = [...new Set([state.me, ...state.items.map((i) => i.player), ...extra].filter(Boolean))];
+    const data = await post('/ranks/store', { players });
+    quotes = data.players;
+    side(data);
+    return data;
   }
 
-  // Phone screenshots can be huge, and iPhone photos can be HEIC.
-  async function toJpeg(file: File) {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 1568 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/jpeg', 0.9).split(',')[1];
+  function side({ top, recent, goal }) {
+    if (top) $('top').textContent = top;
+    $('top').classList.toggle('name', !!top);
+    if (recent.length) $('recent').replaceChildren(...recent.map((r) => el('li', { className: `rank-${r.rank}` },
+      el('span', {}, el('b', { textContent: r.buyer }), r.buyer === r.player ? ' got ' : ` gave ${r.player} `, el('em', { textContent: RANKS[r.rank].name })),
+      el('small', { textContent: ago(r.at) }))));
+    $('goal').hidden = !goal;
+    if (goal) {
+      $('goal-bar').max = goal.target;
+      $('goal-bar').value = goal.raised;
+      $('goal-text').textContent = `${peso(goal.raised)} of ${peso(goal.target)}`;
+    }
+  }
+  function ago(at) {
+    const mins = Math.max(0, Math.round(Date.now() / 60000 - at / 60));
+    const [n, unit] = mins < 60 ? [mins, 'minute'] : mins < 1440 ? [Math.round(mins / 60), 'hour'] : [Math.round(mins / 1440), 'day'];
+    return new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(-n, unit);
   }
 
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    error.textContent = '';
-    username.removeAttribute('aria-invalid');
-    receipt.removeAttribute('aria-invalid');
-    if (!username.value.trim()) return fail('Type your Minecraft username.', username);
-    if (!receipt.files?.length) return fail('Add your receipt screenshot.', receipt);
+  function draw() {
+    $('user-name').textContent = state.me ?? 'Username';
+    $('basket-count').textContent = state.items.length ? `(${state.items.length})` : '';
+    document.querySelectorAll('[data-me]').forEach((n) => { n.textContent = state.me ?? 'steve'; });
 
-    submit.disabled = true;
-    submit.textContent = 'Checking…';
-    try {
-      let image;
-      try {
-        image = await toJpeg(receipt.files[0]);
-      } catch {
-        return fail("I can't open that picture. Try a screenshot instead.", receipt);
+    for (const [rank, r] of Object.entries(RANKS)) {
+      const card = document.querySelector(`[data-rank=${rank}]`);
+      const now = state.me && quote(state.me) ? quote(state.me)[rank] : r.price;
+      const was = card.querySelector('s');
+      card.querySelector('.price b').textContent = peso(now ?? r.price);
+      was.hidden = now === null || now === r.price;
+      was.textContent = peso(r.price);
+      const mine = state.items.some((i) => i.player === state.me && i.rank === rank);
+      const have = quotes[state.me]?.have;
+      const label = now === null ? 'You have this' : mine ? 'In your basket' : have === 'epic' && rank === 'epic' ? 'Add 30 days' : have ? 'Upgrade' : 'Add to Basket';
+      for (const b of [card.querySelector('[data-add]'), document.querySelector(`[data-add=${rank}]`)]) {
+        b.textContent = label;
+        b.disabled = now === null;
       }
-      const response = await fetch(form.dataset.api + '/ranks/buy', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ username: username.value, rank: new FormData(form).get('rank'), image }),
-      });
-      const result = await response.json();
-      if (!response.ok) return fail(result.error);
-      const rank = result.rank[0].toUpperCase() + result.rank.slice(1);
-      document.getElementById('done-title')!.textContent = result.granted ? `You're ${rank} now!` : 'Got your receipt!';
-      document.getElementById('done-text')!.textContent = result.granted
-        ? `${result.player} has the rank in game. Thank you!!`
-        : `The server isn't answering right now. ${result.player} gets ${rank} as soon as it's back.`;
-      form.hidden = true;
-      const done = document.getElementById('done')!;
-      done.hidden = false;
-      done.focus();
-    } catch {
-      fail("I couldn't reach the server. Keep your receipt and try again in a minute.");
+    }
+
+    $('lines').replaceChildren(...(state.items.length ? state.items.map((i, n) => {
+      const remove = el('button', { type: 'button', textContent: 'Remove', onclick: () => { state.items.splice(n, 1); save(state); draw(); $('basket-title').focus(); } });
+      remove.setAttribute('aria-label', `Remove ${RANKS[i.rank].name} for ${i.player}`);
+      return el('li', { className: `rank-${i.rank}` },
+        el('span', {}, el('b', { textContent: RANKS[i.rank].name }), el('small', { textContent: i.player === state.me ? `for you, ${i.player}` : `gift for ${i.player}` })),
+        el('span', { className: 'line-price', textContent: peso(priceOf(i) ?? RANKS[i.rank].price) }), remove);
+    }) : [el('li', { textContent: "There's nothing here yet." })]));
+    $('total').textContent = peso(state.items.reduce((sum, i) => sum + (priceOf(i) ?? 0), 0));
+    $('total-row').hidden = $('checkout').hidden = !state.items.length;
+  }
+
+  function add(player, rank) {
+    const other = state.items.findIndex((i) => i.player === player);
+    $('basket-error').textContent = '';
+    if (other >= 0) state.items[other] = { player, rank }; // one rank for each player, since a higher one includes the rest
+    else if (state.items.length < MAX_ITEMS) state.items.push({ player, rank });
+    else $('basket-error').textContent = `A basket holds ${MAX_ITEMS} ranks. Check out first, then add more.`;
+    save(state);
+    draw();
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    $('basket').showModal();
+  }
+
+  function askName(title, button, then) {
+    after = then;
+    $('login-title').textContent = title;
+    $('login-form').querySelector('[type=submit]').textContent = button;
+    $('login-hint').textContent = then === setMe ? 'Join the server once before you buy.' : 'They need to have joined the server once.';
+    $('login-name').value = '';
+    fail('');
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    $('login').showModal();
+    $('login-name').focus();
+  }
+  function fail(message) {
+    $('login-error').textContent = message;
+    $('login-name').setAttribute('aria-invalid', String(!!message));
+    if (message) $('login-name').focus();
+  }
+  function setMe(name) {
+    // my own ranks follow me if I fix a typo in my name
+    const mine = state.items.find((i) => i.player === state.me);
+    state.items = state.items.filter((i) => i.player !== state.me && i.player !== name);
+    if (mine && quote(name)?.[mine.rank] !== null) state.items.unshift({ player: name, rank: mine.rank });
+    state.me = name;
+    save(state);
+    draw();
+    $('login').close();
+  }
+
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = e.target.querySelector('[type=submit]');
+    if (button.disabled) return;
+    let name = $('login-name').value.trim().replace(/\s+/g, '_');
+    if (e.target.edition.value === 'bedrock' && name && !name.startsWith('.')) name = '.' + name;
+    if (!/^\.?\w{1,16}$/.test(name)) return fail('Type a Minecraft username.');
+    fail('');
+    button.disabled = true;
+    try {
+      const data = await refresh([name]);
+      const found = data.players[name];
+      if (found.error) return fail(found.error);
+      quotes[found.player] = found;
+      if ($('login').open) after(found.player);
+    } catch (err) {
+      fail(err.message);
     } finally {
-      submit.disabled = false;
-      submit.textContent = 'Get my rank';
+      button.disabled = false;
     }
   });
+
+  const buyFor = (rank) => {
+    if (!state.me) return askName("What's your username?", 'Continue', (name) => {
+      setMe(name);
+      if (quote(name)?.[rank] !== null) add(name, rank);
+    });
+    add(state.me, rank);
+  };
+  document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => buyFor(b.dataset.add || b.closest('[data-rank]').dataset.rank)));
+  document.querySelectorAll('[data-details]').forEach((b) => b.addEventListener('click', () => $(`about-${b.closest('[data-rank]').dataset.rank}`).showModal()));
+  document.querySelectorAll('[data-gift]').forEach((b) => b.addEventListener('click', () => {
+    const rank = b.closest('[data-rank]').dataset.rank;
+    const gift = () => askName(`Who gets ${RANKS[rank].name}?`, 'Add gift', (name) => {
+      if (quote(name)[rank] === null) return fail(`${name} already has ${RANKS[quotes[name].have].name}.`);
+      add(name, rank);
+    });
+    state.me ? gift() : askName("What's your username?", 'Continue', (name) => { setMe(name); gift(); });
+  }));
+  $('user').addEventListener('click', () => askName("What's your username?", 'Continue', setMe));
+  $('basket-open').addEventListener('click', () => { $('basket').showModal(); });
+  document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
+
+  draw();
+  refresh().then(draw).catch(() => {}); // the full prices are already on the page
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 </script>
 
-<style>
-  .ranks form { margin-top: var(--space-lg); max-width: none; }
-  .lead { font-size: var(--text-lg); font-weight: 600; }
-  .checkout .field, .checkout p { max-width: 32rem; }
-  .help { margin-block: var(--space-lg); }
-  .ranks form[hidden] { display: none; }
-  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-xs); min-width: 0; }
-  legend, .field h2, .field > label { padding: 0; margin: 0 0 var(--space-xs); font-size: var(--text-lg); font-weight: 700; }
-  .field > label { display: block; }
-  .field { margin-top: var(--space-lg); }
-  .field .btn { margin-top: var(--space-sm); }
+<style is:global>
+  .store {
+    --bg: oklch(11% 0.006 25); --panel: oklch(16% 0.007 25); --chip: oklch(86% 0.006 75); --ink: oklch(16% 0.01 25);
+    position: relative; background: var(--bg); padding-bottom: var(--space-lg);
+  }
+  body:has(.store) { background: oklch(11% 0.006 25); }
+  .store .sky { position: absolute; inset: 0 0 auto; height: 26rem; background: linear-gradient(oklch(11% 0.006 25 / 0.45), var(--bg)), url('/spawn-2000.webp') center 30% / cover; }
+  .store .wrap { position: relative; }
+  .store svg:not(.art) { fill: currentColor; flex: none; }
+  .store .panel { background: var(--panel); border-radius: 4px; padding: 1.25rem; }
+  .store h2 { font-size: var(--text-lg); margin: 0 0 var(--space-xs); }
+  .rank-epic { --rank: var(--color-teal); } .rank-legend { --rank: var(--color-mango); } .rank-mythic { --rank: var(--color-coral); }
 
-  .qr { display: block; width: min(100%, 17rem); height: auto; margin-top: var(--space-sm); border-radius: var(--radius-panel); }
+  .store .top { display: flex; justify-content: flex-end; gap: 0.75rem; padding-top: 1.25rem; }
+  .store button { font: inherit; cursor: pointer; }
+  .store .chip, .store .add, .store .gift {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 1rem;
+    border: 0; border-radius: 3px; background: var(--chip); color: var(--ink); font: inherit; font-weight: 700; white-space: nowrap; text-decoration: none; transition: filter var(--dur-quick);
+  }
+  .store .chip { max-width: 14rem; } .store #basket-count:empty { display: none; } .store #user-name { overflow: hidden; text-overflow: ellipsis; }
+  .store .chip svg, .store .gift svg { width: 1rem; height: 1rem; }
+  .store .chip-main, .store .add { background: var(--color-teal); }
+  .store .chip:hover, .store .add:hover, .store .gift:hover { filter: brightness(1.12); }
+  .store .chip:active, .store .add:active, .store .gift:active { filter: brightness(0.9); }
+  .store .add:disabled { background: var(--color-line); color: var(--color-dim); cursor: default; filter: none; }
+  .store :focus-visible { outline: 2px solid var(--color-mango); outline-offset: 2px; }
 
-  .rank {
-    display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0;
-    padding: var(--space-sm); border: 1px solid var(--color-line); border-radius: var(--radius-panel); cursor: pointer;
-  }
-  .rank-epic { --rank: var(--color-teal); }
-  .rank-legend { --rank: var(--color-mango); }
-  .rank-mythic { --rank: var(--color-coral); }
-  .rank input { accent-color: var(--rank); width: 1.25rem; height: 1.25rem; margin: 0; }
-  .rank:hover { background: var(--color-raised); }
-  .rank:active { background: var(--color-sunk); }
-  .rank:has(:checked) { border-color: var(--rank); background: var(--color-raised); }
-  .rank:has(:focus-visible) { outline: 2px solid var(--color-mango); outline-offset: 2px; }
-  .rank input:focus-visible { outline: none; }
-  .rank-top { display: flex; align-items: center; gap: 0.625rem; }
-  .rank-name { font-size: var(--text-lg); font-weight: 700; color: var(--rank); }
-  .rank-price { font-size: var(--text-lg); font-weight: 700; }
-  .rank-price small { font-size: var(--text-sm); font-weight: 400; color: var(--color-dim); }
-  .rank-gets { display: grid; gap: 0.375rem; color: var(--color-dim); }
-  .chat { padding: 0.5rem 0.75rem; background: var(--color-sunk); border-radius: var(--radius-control); font-family: var(--font-code); font-size: var(--text-sm); overflow-wrap: anywhere; }
-  .chat b, .chat i { color: var(--rank); font-style: normal; }
-  .rank-legend .chat span { color: var(--color-teal); }
-  .rank-mythic .chat i { background: linear-gradient(90deg, var(--color-coral), var(--color-mango)); background-clip: text; color: transparent; }
+  .store .head { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; align-items: center; padding-block: 2rem 2.5rem; }
+  .store h1 { grid-column: 1 / -1; order: -1; display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 0; font-size: clamp(2.5rem, 7vw, 3.75rem); font-weight: 800; line-height: 1; white-space: nowrap; color: white; }
+  .store .side { display: flex; align-items: center; gap: 0.75rem; }
+  .store .side-right { justify-content: flex-end; text-align: right; }
+  .store .side svg { width: 2.25rem; height: 2.25rem; }
+  .store .side p { margin: 0; font-weight: 700; line-height: 1.3; }
+  .store .side button, .store .side a { display: block; padding: 0.25rem 0; border: 0; background: none; color: var(--color-teal); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+  .store .side-right a { margin-left: auto; }
+  .store .side button:hover, .store .side a:hover { text-decoration: underline; }
 
-  .field input {
-    width: 100%; min-height: 3rem; padding: 0.625rem 0.875rem; font: inherit; color: var(--color-text);
-    background: var(--color-sunk); border: 1px solid var(--color-dim); border-radius: var(--radius-control);
+  .store .cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem clamp(0.75rem, 4vw, 1.75rem); }
+  .store .cats a { padding-block: 0.375rem; color: var(--color-text); font-weight: 700; text-decoration: none; }
+  .store .cats a:hover, .store .cats [aria-current] { color: var(--color-teal); }
+
+  .store .cols { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+  .store .about p { margin: 0; max-width: none; } .store .about p + p { margin-top: 0.5rem; color: var(--color-dim); }
+  .store ul { list-style: none; margin: 0; padding: 0; }
+  .store .grid { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+  .store .card { display: flex; flex-direction: column; text-align: center; min-width: 0; }
+  .store .look { display: grid; justify-items: center; gap: 0.25rem; padding: 0.5rem; border: 0; border-radius: 4px; background: none; color: inherit; }
+  .store .look strong { font-size: var(--text-lg); margin-top: 0.75rem; }
+  .store .more { color: var(--color-dim); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; }
+  .store .look:hover .more { color: var(--color-text); }
+  .store .art { width: 6.5rem; height: 6.5rem; filter: drop-shadow(0 0 1.25rem color-mix(in oklch, var(--rank) 45%, transparent)); transition: transform 200ms var(--ease-out); }
+  .store .look:hover .art { transform: translateY(-4px); }
+  .store .art .d { fill: color-mix(in oklch, var(--rank) 45%, black); } .store .art .m { fill: color-mix(in oklch, var(--rank) 82%, black); }
+  .store .art .l { fill: var(--rank); } .store .art .w { fill: color-mix(in oklch, var(--rank) 35%, white); } .store .art .r { fill: var(--color-coral); }
+  .store .price { margin: 0.5rem 0 1rem; font-size: var(--text-lg); } .store .price small, .store .price s { font-size: var(--text-sm); color: var(--color-dim); }
+  .store .buy { display: flex; gap: 0.5rem; margin-top: auto; } .store .buy .add { flex: 1; min-width: 0; padding-inline: 0.5rem; } .store .gift { padding: 0; width: 2.75rem; }
+
+  .store aside { display: grid; align-content: start; gap: 1.25rem; text-align: center; }
+  .store aside p { margin: 0; color: var(--color-dim); overflow-wrap: anywhere; } .store aside .name { color: var(--color-mango); font-size: var(--text-lg); font-weight: 700; }
+  .store #recent { display: grid; gap: 0.75rem; color: var(--color-dim); overflow-wrap: anywhere; }
+  .store #recent b { color: var(--color-text); } .store #recent em { color: var(--rank); font-style: normal; font-weight: 700; } .store #recent small { display: block; }
+  .store progress { width: 100%; height: 0.75rem; accent-color: var(--color-teal); }
+
+  .store dialog { width: min(26rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.75rem; border: 0; border-radius: 6px; background: var(--panel); color: var(--color-text); }
+  .store dialog::backdrop { background: oklch(5% 0 0 / 0.75); }
+  .store dialog > .art { display: block; margin: 0 auto 1rem; }
+  .store dialog h2 { font-size: var(--text-xl); padding-right: 2rem; }
+  .store dialog .add { width: 100%; margin-top: 1rem; }
+  .store dialog [hidden] { display: none; }
+  .store .close { position: absolute; top: 0.5rem; right: 0.5rem; width: 2.75rem; height: 2.75rem; border: 0; background: none; color: var(--color-dim); }
+  .store .close:hover { color: var(--color-text); }
+  .store .back { width: 100%; min-height: 2.75rem; margin-top: 0.5rem; border: 0; background: none; color: var(--color-dim); } .store .back:hover { color: var(--color-text); }
+  .store dialog ul { display: grid; gap: 0.625rem; }
+  .store .chat { margin: 0 0 1rem; padding: 0.625rem 0.75rem; background: black; font-family: var(--font-code); font-size: var(--text-sm); overflow-wrap: anywhere; }
+  .store .chat b, .store .chat i { color: var(--rank); font-style: normal; } .rank-legend .chat span { color: var(--color-teal); }
+  .rank-mythic .chat i { background: linear-gradient(90deg, var(--color-coral), var(--color-mango)); background-clip: text; color: transparent !important; }
+
+  .store .edition { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 1rem 0 0.75rem; padding: 0; border: 0; }
+  .store .edition label { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; border: 1px solid var(--color-line); border-radius: 3px; font-weight: 600; cursor: pointer; }
+  .store .edition label:has(:checked) { border-color: var(--color-teal); } .store .edition input { accent-color: var(--color-teal); }
+  .store #login-name { width: 100%; min-height: 3rem; padding: 0.5rem 0.875rem; font: inherit; color: var(--color-text); background: var(--bg); border: 1px solid var(--color-dim); border-radius: 3px; }
+  .store #login-name[aria-invalid='true'] { border-color: var(--color-error); }
+  .store .hint { margin: 0.5rem 0 0; font-size: var(--text-sm); color: var(--color-dim); } .store .error { margin: 0.5rem 0 0; color: var(--color-error); } .store .error:empty { display: none; }
+
+  .store #lines { margin-top: 1rem; } .store #lines li { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 0.625rem; border-bottom: 1px solid var(--color-line); }
+  .store #lines li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; } .store #lines b { color: var(--rank); } .store #lines small { display: block; color: var(--color-dim); }
+  .store .line-price { font-weight: 700; } .store #lines button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--color-dim); font-size: var(--text-sm); text-decoration: underline; } .store #lines button:hover { color: var(--color-text); }
+  .store .total { display: flex; justify-content: space-between; margin: 1rem 0 0; font-size: var(--text-lg); font-weight: 700; }
+
+  @media (min-width: 40rem) { .store .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 56rem) {
+    .store .cols { grid-template-columns: minmax(0, 1fr) 17rem; }
+    .store .head { grid-template-columns: 1fr auto 1fr; padding-block: 2.5rem 3.500rem; } .store h1 { grid-column: auto; order: 0; }
   }
-  .field input:hover { border-color: var(--color-text); }
-  .field input:focus-visible { outline: 2px solid var(--color-mango); outline-offset: 2px; }
-  .field input[aria-invalid='true'] { border-color: var(--color-error); }
-  .field input::file-selector-button {
-    font: inherit; font-weight: 600; color: var(--color-text); background: var(--color-raised);
-    border: 1px solid var(--color-line); border-radius: var(--radius-control); padding: 0.25rem 0.75rem; margin-right: 0.75rem; cursor: pointer;
-  }
-  .form-error { min-height: 1.5em; margin-block: var(--space-md) var(--space-xs); color: var(--color-error); font-weight: 600; }
-  #submit { min-width: 12rem; }
-  #submit:disabled { opacity: 0.6; cursor: progress; }
-  .done { margin-block: var(--space-lg); padding: var(--space-md); border: 1px solid var(--color-teal); border-radius: var(--radius-panel); }
-  .done:focus { outline: none; }
-  .done h2 { margin-top: 0; }
-  @media (min-width: 48rem) {
-    fieldset { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    legend { grid-column: 1 / -1; }
-    .checkout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
-  }
+  @media (prefers-reduced-motion: reduce) { .store .art { transition: none; } .store .look:hover .art { transform: none; } }
 </style>

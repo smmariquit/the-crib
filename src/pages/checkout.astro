@@ -1,0 +1,235 @@
+---
+import Site from '../layouts/Site.astro';
+---
+<Site title="Checkout | The Crib" description="Pay for your rank on The Crib." noindex bare footer={false}>
+<div class="pay">
+  <section class="summary" aria-label="Your order">
+    <div class="inner">
+      <a class="return" href="/ranks"><span aria-hidden="true">←</span><img src="/crib.png" alt="" width="28" height="28">The Crib</a>
+      <p class="what">Pay The Crib</p>
+      <p class="amount" id="amount">&nbsp;</p>
+      <ul id="items"></ul>
+      <p class="sum" id="sum-row" hidden>Total due <b id="sum"></b></p>
+    </div>
+  </section>
+
+  <section class="form" aria-label="Payment">
+    <div class="inner">
+      <div id="problem" hidden><p id="problem-text" role="alert"></p><button class="go" id="retry" type="button">Try again</button></div>
+
+      <form id="form" novalidate hidden>
+        <h1>Payment details</h1>
+        <div class="row"><span>Minecraft username</span><b id="me"></b><a href="/ranks">Change</a></div>
+
+        <h2>Payment method</h2>
+        <div class="methods">
+          <label class="method"><input type="radio" name="method" value="qr" checked> Scan to pay</label>
+          <div class="body" data-for="qr">
+            <img id="qr" alt="" width="220" height="220">
+            <div>
+              <p>Scan this with GCash, Maya or your bank app. It fills in <b class="due"></b> for you.</p>
+              <p>On your phone, save the code and upload it in the app's QR scanner.</p>
+              <a class="quiet" id="qr-save" download>Save the QR code</a>
+            </div>
+          </div>
+          <label class="method"><input type="radio" name="method" value="number"> Send to my GCash number</label>
+          <div class="body" data-for="number" hidden>
+            <div>
+              <p>Send <b class="due"></b> to <b>0960 687 8535</b>, Simonee Ezekiel Mariquit.</p>
+              <button class="quiet" type="button" data-copy="09606878535">Copy the number</button>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="receipt-title">Receipt</h2>
+        <label class="drop" id="drop">
+          <input id="receipt" type="file" accept="image/*" aria-labelledby="receipt-title" aria-describedby="receipt-hint error">
+          <img id="thumb" alt="" hidden>
+          <span id="drop-text"><b>Upload your screenshot</b> or drop it here</span>
+        </label>
+        <p class="hint" id="receipt-hint">Anthropic's AI reads the receipt. I keep the reference number and not the picture. <a href="/privacy.html">Privacy</a></p>
+
+        <p class="error" id="error" role="alert"></p>
+        <button class="go" id="submit" type="submit"><span id="submit-text">Complete order</span></button>
+        <p class="hint">You get the rank right after you upload. I ban people who send fake receipts.</p>
+      </form>
+
+      <div id="done" tabindex="-1" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" /><path d="m14 25 7 7 14-15" /></svg>
+        <h1 id="done-title"></h1>
+        <p id="done-text"></p>
+        <a class="go" href="/ranks">Back to the store</a>
+      </div>
+
+      <p class="legal"><a href="https://discord.gg/qdZfGqeubN">Get help on Discord</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></p>
+    </div>
+  </section>
+</div>
+</Site>
+
+<script>
+  import { RANKS, peso, load, save, post, el } from '../lib/store.js';
+  import { qrImage } from '../lib/qr.js';
+
+  const $ = (id) => document.getElementById(id);
+  const state = load();
+  let busy = false;
+
+  async function start() {
+    if (!state.me || !state.items.length) return location.replace('/ranks');
+    $('problem').hidden = true;
+    let data;
+    try {
+      data = await post('/ranks/store', { players: [...new Set([state.me, ...state.items.map((i) => i.player)])] });
+    } catch (e) {
+      return stop(e.message);
+    }
+    const lines = state.items.map((i) => ({ ...i, quote: data.players[i.player] }));
+    const bad = lines.find((l) => l.quote.error || l.quote.prices[l.rank] === null);
+    if (bad || data.players[state.me].error) {
+      return stop(data.players[state.me].error || bad.quote.error || `${bad.player} already has ${RANKS[bad.quote.have].name}. Take it out of your basket first.`, true);
+    }
+    const total = lines.reduce((sum, l) => sum + l.quote.prices[l.rank], 0);
+    $('items').replaceChildren(...lines.map((l) => {
+      const { name, price, term } = RANKS[l.rank], cost = l.quote.prices[l.rank];
+      const note = `${l.player === state.me ? `For you, ${term}` : `Gift for ${l.player}, ${term}`}`;
+      return el('li', {}, el('span', {}, el('b', { textContent: name }), el('small', { textContent: note }),
+        ...(cost < price ? [el('small', { textContent: `${peso(price - cost)} off for the ${RANKS[l.quote.have].name} ${l.player === state.me ? 'you' : 'they'} have` })] : [])),
+        el('b', { textContent: peso(cost) }));
+    }));
+    $('amount').textContent = $('sum').textContent = peso(total);
+    document.querySelectorAll('.due').forEach((n) => { n.textContent = peso(total); });
+    $('me').textContent = state.me;
+    $('qr').src = $('qr-save').href = qrImage(total);
+    $('qr').alt = `QR code to pay The Crib ${peso(total)}`;
+    $('qr-save').download = `the-crib-${total}.png`;
+    $('sum-row').hidden = $('form').hidden = false;
+  }
+  function stop(message, basket = false) {
+    $('problem-text').textContent = message;
+    $('retry').textContent = basket ? 'Back to the store' : 'Try again';
+    $('retry').onclick = basket ? () => location.assign('/ranks') : start;
+    $('problem').hidden = false;
+  }
+
+  document.querySelectorAll('[name=method]').forEach((r) => r.addEventListener('change', () => {
+    document.querySelectorAll('[data-for]').forEach((b) => { b.hidden = b.dataset.for !== r.value; });
+  }));
+
+  const input = $('receipt'), drop = $('drop');
+  function fail(message) {
+    $('error').textContent = message;
+    input.setAttribute('aria-invalid', String(!!message));
+  }
+  function show() {
+    const file = input.files[0];
+    fail('');
+    URL.revokeObjectURL($('thumb').src);
+    $('thumb').hidden = !file;
+    if (file) $('thumb').src = URL.createObjectURL(file);
+    $('drop-text').replaceChildren(...(file ? [el('b', { textContent: file.name }), ' Tap to change'] : [el('b', { textContent: 'Upload your screenshot' }), ' or drop it here']));
+  }
+  input.addEventListener('change', show);
+  for (const type of ['dragover', 'dragleave', 'drop']) drop.addEventListener(type, (e) => {
+    e.preventDefault();
+    drop.classList.toggle('over', type === 'dragover');
+    if (type === 'drop' && !busy && e.dataTransfer.files.length) { input.files = e.dataTransfer.files; show(); }
+  });
+
+  async function toJpeg(file) {
+    const image = await createImageBitmap(file);
+    const scale = Math.min(1, 1568 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.9).split(',')[1];
+  }
+
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    if (!input.files[0]) { fail('Upload your receipt first.'); return input.focus(); }
+    fail('');
+    let image;
+    try { image = await toJpeg(input.files[0]); } catch { return fail("I couldn't open that picture. Try a screenshot."); }
+    busy = input.disabled = true;
+    $('submit').classList.add('busy');
+    $('submit').setAttribute('aria-disabled', 'true');
+    $('submit-text').textContent = 'Processing';
+    try {
+      const { granted, items } = await post('/ranks/buy', { username: state.me, items: state.items, image });
+      save({ me: state.me, items: [] });
+      const mine = items.length === 1 && items[0].player === state.me && RANKS[items[0].rank].name;
+      $('done-title').textContent = mine && granted ? `You're ${mine} now!!` : 'Thank you!!';
+      $('done-text').textContent = !granted ? "Your order is saved. The server's busy, and the rank will show up in a few minutes."
+        : mine ? 'Go in game and say hi. Everyone online has double mcMMO XP for an hour.'
+        : `${items.map((i) => `${i.player} has ${RANKS[i.rank].name}`).join(', ')}. Everyone online has double mcMMO XP for an hour.`;
+      $('form').hidden = true;
+      $('done').hidden = false;
+      $('done').focus();
+    } catch (err) {
+      fail(err.message.startsWith("I couldn't reach") ? "I couldn't reach the server. Keep your receipt and try again in a minute." : err.message);
+    } finally {
+      busy = input.disabled = false;
+      $('submit').classList.remove('busy');
+      $('submit').removeAttribute('aria-disabled');
+      $('submit-text').textContent = 'Complete order';
+    }
+  });
+
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  start();
+</script>
+
+<style is:global>
+  .pay { --paper: oklch(99.5% 0.002 75); --ink: oklch(24% 0.02 25); --soft: oklch(48% 0.02 25); --rule: oklch(88% 0.008 60); --act: oklch(47% 0.09 190); min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+  .pay [hidden] { display: none !important; }
+  .pay .inner { width: min(100%, 27rem); margin-inline: auto; }
+  .pay section { padding: 1.5rem 1.25rem 2rem; min-width: 0; }
+  .pay ul { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; }
+  .pay p { max-width: none; }
+
+  .pay .summary { background: var(--color-bg); }
+  .pay .return { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--color-text); font-weight: 600; text-decoration: none; }
+  .pay .return:hover span { transform: translateX(-3px); } .pay .return span { transition: transform var(--dur-quick); }
+  .pay .what { margin: 1.25rem 0 0; color: var(--color-dim); font-weight: 600; }
+  .pay .amount { margin: 0; font-size: 2.5rem; font-weight: 700; line-height: 1.2; }
+  .pay .summary li, .pay .sum { display: flex; justify-content: space-between; gap: 1rem; }
+  .pay .summary li span { min-width: 0; overflow-wrap: anywhere; } .pay .summary small { display: block; color: var(--color-dim); font-size: var(--text-sm); }
+  .pay .sum { margin: 1.25rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--color-line); font-weight: 600; }
+
+  .pay .form { color-scheme: light; background: var(--paper); color: var(--ink); }
+  .pay .form a { color: var(--act); }
+  .pay h1 { margin: 0 0 1rem; font-size: 1.375rem; } .pay h2 { margin: 1.75rem 0 0.5rem; font-size: 1rem; }
+  .pay .row { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; padding: 0.75rem 0.875rem; border: 1px solid var(--rule); border-radius: 6px; }
+  .pay .row span { color: var(--soft); } .pay .row b { flex: 1; overflow-wrap: anywhere; }
+  .pay .methods { border: 1px solid var(--rule); border-radius: 6px; }
+  .pay .method { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding: 0 0.875rem; font-weight: 600; cursor: pointer; }
+  .pay .method input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--act); }
+  .pay .body + .method { border-top: 1px solid var(--rule); }
+  .pay .body { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 0 0.875rem 1rem; } .pay .body > div { flex: 1 1 10rem; } .pay .body p { margin: 0 0 0.625rem; font-size: var(--text-sm); }
+  .pay #qr { width: 11rem; height: auto; border: 1px solid var(--rule); border-radius: 6px; }
+  .pay .quiet { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--rule); border-radius: 6px; background: white; color: var(--ink) !important; font: inherit; font-size: var(--text-sm); font-weight: 600; text-decoration: none; cursor: pointer; }
+  .pay .quiet:hover { border-color: var(--soft); }
+  .pay .drop { position: relative; display: flex; align-items: center; gap: 0.875rem; min-height: 5rem; padding: 0.875rem; border: 1px dashed var(--soft); border-radius: 6px; cursor: pointer; }
+  .pay .drop:hover, .pay .drop.over { border-color: var(--act); background: oklch(97% 0.015 190); } .pay .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .pay .drop:has(:focus-visible), .pay .form :focus-visible { outline: 2px solid var(--act); outline-offset: 2px; } .pay .drop:has([aria-invalid='true']) { border-color: oklch(52% 0.19 27); }
+  .pay #thumb { width: 3rem; height: 4rem; object-fit: cover; border-radius: 4px; } .pay #drop-text { min-width: 0; overflow-wrap: anywhere; color: var(--soft); } .pay #drop-text b { color: var(--act); }
+  .pay .hint { margin: 0.5rem 0 0; font-size: var(--text-sm); color: var(--soft); } .pay .error { margin: 1rem 0 0; color: oklch(48% 0.19 27); font-weight: 600; } .pay .error:empty { display: none; }
+  .pay .go { display: flex; align-items: center; justify-content: center; gap: 0.625rem; width: 100%; min-height: 3rem; margin-top: 1.25rem; border: 0; border-radius: 6px; background: var(--act); color: white !important; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .pay .go:hover { filter: brightness(1.1); } .pay .go:active { filter: brightness(0.92); }
+  .pay .go.busy { opacity: 0.8; cursor: progress; } .pay .go.busy::before { content: ''; width: 1rem; height: 1rem; border: 2px solid oklch(100% 0 0 / 0.4); border-top-color: white; border-radius: 50%; animation: pay-spin 700ms linear infinite; }
+  @keyframes pay-spin { to { rotate: 1turn; } }
+  .pay #done { text-align: center; padding-block: 2rem; } .pay #done:focus { outline: none; } .pay #done svg { width: 4rem; fill: oklch(55% 0.13 160); } .pay #done path { fill: none; stroke: white; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .pay #done h1 { margin-top: 1rem; }
+  .pay .legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.25rem; margin: 2rem 0 0; font-size: var(--text-sm); } .pay .legal a { color: var(--soft); padding-block: 0.5rem; }
+
+  @media (min-width: 56rem) {
+    .pay { grid-template: none / 1fr 1fr; } .pay section { padding: 4rem 3rem; }
+    .pay .summary .inner { margin-right: 2rem; } .pay .form .inner { margin-left: 2rem; }
+    .pay .amount { font-size: 3rem; } .pay ul { margin-top: 2.5rem; }
+  }
+</style>
