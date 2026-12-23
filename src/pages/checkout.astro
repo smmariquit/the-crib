@@ -43,15 +43,14 @@ import Site from '../layouts/Site.astro';
 
         <h2 id="receipt-title">Receipt</h2>
         <label class="drop" id="drop">
-          <input id="receipt" type="file" accept="image/*" aria-labelledby="receipt-title" aria-describedby="receipt-hint error">
+          <input id="receipt" type="file" accept="image/*" aria-labelledby="receipt-title" aria-describedby="error">
           <img id="thumb" alt="" hidden>
           <span id="drop-text"><b>Upload your screenshot</b> or drop it here</span>
         </label>
-        <p class="hint" id="receipt-hint">Anthropic's AI reads the receipt. I keep the reference number and not the picture. <a href="/privacy.html">Privacy</a></p>
 
         <p class="error" id="error" role="alert"></p>
         <button class="go" id="submit" type="submit"><span id="submit-text">Complete order</span></button>
-        <p class="hint">You get the rank right after you upload. I ban people who send fake receipts.</p>
+        <p class="hint">You get the rank right after you upload. Sending a fake receipt is against the rules and is a bannable offense.</p>
       </form>
 
       <div id="done" tabindex="-1" hidden>

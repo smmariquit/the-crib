@@ -15,4 +15,6 @@ The rules fit on one screen. Type `/rules` to read them in game and accept.
 
 The server marks you AFK after five minutes and kicks you after twenty.
 
+Sending a fake receipt for a rank is against the rules and is a bannable offense.
+
 Staff can mute or ban without a public discussion. If you think a punishment was wrong, open a ticket on [Discord](https://discord.gg/qdZfGqeubN) and we'll look at it.
