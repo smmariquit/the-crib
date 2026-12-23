@@ -40,6 +40,8 @@ p { margin: 0; text-wrap: pretty; }
 .site-nav a:hover { color: var(--color-text); }
 .site-nav .link-extra { display: none; }
 @media (min-width: 38rem) { .site-nav .link-extra { display: inline; } }
+@media (max-width: 26rem) { .site-nav { gap: var(--space-sm); } .site-nav .btn { padding-inline: 0.75rem; } }
+@media (max-width: 24rem) { .site-nav a { display: none; } }
 
 /* Buttons */
 .btn {
