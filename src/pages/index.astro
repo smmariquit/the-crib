@@ -3,7 +3,7 @@ import Site from '../layouts/Site.astro';
 const IP = 'mc.stimmie.dev';
 const DISCORD = 'https://discord.gg/qdZfGqeubN';
 ---
-<Site title="The Crib" bare>
+<Site title="The Crib" bare closing={false}>
 <link slot="head" rel="stylesheet" href="/home.css">
 <link slot="head" rel="preload" as="image" href="/img/hero.webp" imagesrcset="/img/hero-800.webp 800w, /img/hero.webp 1366w" imagesizes="100vw" fetchpriority="high">
 <link slot="head" rel="preload" href="/fonts/jersey-25-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,10 +28,10 @@ const DISCORD = 'https://discord.gg/qdZfGqeubN';
   <header class="topbar">
     <a class="mark" href="/"><img src="/crib.png" alt="" width="40" height="40">The Crib</a>
     <nav aria-label="Main">
-      <a href="/guide/">Guide</a>
-      <a href="/guide/rules/">Rules</a>
-      <a href="https://map.stimmie.dev">Map</a>
-      <a href="/ranks">Store</a>
+      <a class="block-btn block-btn--sm block-btn--ghost" href="/guide/">Guide</a>
+      <a class="block-btn block-btn--sm block-btn--ghost" href="/guide/rules/">Rules</a>
+      <a class="block-btn block-btn--sm block-btn--ghost" href="https://map.stimmie.dev">Map</a>
+      <a class="block-btn block-btn--sm block-btn--coral" href="/ranks">Store</a>
     </nav>
     <a class="block-btn block-btn--teal" href={DISCORD}>Discord</a>
   </header>
@@ -89,10 +89,18 @@ const DISCORD = 'https://discord.gg/qdZfGqeubN';
 <section class="band">
   <div class="wrap">
     <h2>Who's on right now</h2>
-    <div class="online" id="online" aria-live="polite">
-      <p class="online-empty">Checking the server.</p>
+    <div class="now">
+      <a class="now-map" href="https://map.stimmie.dev">
+        <img src="/img/map.webp" alt="The Crib's live map seen from above" width="800" height="432" loading="lazy">
+        <span>Open the live map</span>
+      </a>
+      <div class="now-panel">
+        <div class="online" id="online" aria-live="polite">
+          <p class="online-empty">Checking the server.</p>
+        </div>
+        <a class="block-btn block-btn--teal" href={DISCORD}>Join the Discord</a>
+      </div>
     </div>
-    <a class="block-btn block-btn--teal" href={DISCORD}>Join the Discord</a>
   </div>
 </section>
 
@@ -100,9 +108,16 @@ const DISCORD = 'https://discord.gg/qdZfGqeubN';
   <div class="wrap">
     <h2>Donate</h2>
     <div class="donate">
-      <p>I pay for the server myself. You can help by getting a rank in the <a href="/ranks">store</a>, or by sending any amount through GCash.</p>
-      <p class="gcash">0960 687 8535, Simonee Ezekiel Mariquit</p>
-      <p>After you send, post a screenshot in the support channel on <a href="https://mc.stimmie.dev/discord">our Discord</a> with your Minecraft username, so I know it's from you.</p>
+      <div class="donate-text">
+        <p>I pay for the server myself. You can help by getting a rank in the store, or by sending any amount through GCash.</p>
+        <p class="gcash">0960 687 8535, Simonee Ezekiel Mariquit</p>
+        <p>After you send, post a screenshot in the support channel on our Discord with your Minecraft username, so I know it's from you.</p>
+        <div class="donate-btns">
+          <a class="block-btn block-btn--coral" href="/ranks">Open the store</a>
+          <a class="block-btn block-btn--teal" href="https://mc.stimmie.dev/discord">Post in Discord</a>
+        </div>
+      </div>
+      <figure class="donate-photo"><img src="/spawn-900.webp" alt="Players gathered under the torch monument at spawn" width="900" height="391" loading="lazy"></figure>
     </div>
   </div>
 </section>

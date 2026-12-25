@@ -1,5 +1,5 @@
 /* Hallmark · macrostructure: Marquee Hero · theme: custom (sunset) · tone: playful, plain
-   paper dark / display grotesque / accent warm */
+   paper dark / display grotesque / accent warm · nav: N7 block buttons · footer: Ft5 statement */
 
 @font-face {
   font-family: "Bricolage Grotesque";
@@ -23,7 +23,19 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
 }
 
+@font-face {
+  font-family: "Jersey 25";
+  src: url("/fonts/jersey-25-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
+  --font-block: "Jersey 25", var(--font-text);
+  --mango: #ffb347; --mango-hi: #ffc266; --mango-deep: #c97b1f;
+  --coral: #ff6b5b; --coral-hi: #ff8577; --coral-deep: #b53a2c;
+  --teal: #2ec4b6; --teal-hi: #4fd6c9; --teal-deep: #178a80;
+  --cream: #f7e7ce; --cream-deep: #8f7d63; --night: #1c0f0d;
   --font-text: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-code: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
